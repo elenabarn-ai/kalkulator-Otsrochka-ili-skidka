@@ -58,6 +58,13 @@ dl { margin: 0; }
 .sub { color: var(--muted); font-size: 13px; }
 .total { font-weight: 700; }
 .bars { margin: 15px 0; }
+.presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.presets button { padding-inline: 4px; white-space: nowrap; font-size: 13px; }
+.presets button[aria-pressed=true] { background: #e1efff; color: #164c94; border-color: #b9d8ff; }
+.chart { margin-top: 19px; padding-top: 16px; border-top: 1px solid var(--line); }
+.chart h3 { margin: 0 0 4px; font-size: 17px; }
+.chart canvas { display: block; width: 100%; height: 220px; margin-top: 6px; }
+.chart-caption { margin-top: 6px; color: var(--muted); font-size: 12px; }
 .barlabel { display: flex; justify-content: space-between; gap: 10px; margin: 9px 0 4px; font-size: 13px; }
 .track { height: 7px; overflow: hidden; border-radius: 8px; background: #eceef3; }
 .fill { height: 100%; background: #0870d2; transition: width .2s; }
@@ -127,7 +134,12 @@ textarea { width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(-
 <label>Стоимость денег, % годовых<input id="rate" inputmode="decimal" value="21"></label>
 <label>Ставка НДС, %<input id="vat" inputmode="decimal" value="0"></label>
 <label>Срок финансирования НДС, дней<input id="vatDays" inputmode="numeric" value="0" aria-describedby="vatHint"></label>
-<label>Вероятность полной неоплаты, %<input id="risk" inputmode="decimal" value="0"></label>
+</div>
+<div class="presets" id="presets" role="group" aria-label="Быстрый выбор отсрочки по договору">
+<button type="button" data-days="15" aria-pressed="false">15 дней</button>
+<button type="button" data-days="30" aria-pressed="false">30 дней</button>
+<button type="button" data-days="45" aria-pressed="true">45 дней</button>
+<button type="button" data-days="60" aria-pressed="false">60 дней</button>
 </div>
 <p class="hint" id="vatHint">Укажите, сколько дней пройдёт от уплаты НДС в бюджет до ожидаемого платежа покупателя. Если покупатель заплатит раньше или в тот же день, укажите 0.</p>
 </section>
@@ -158,6 +170,12 @@ textarea { width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(-
 <div class="barlabel"><span>Скидка</span><strong id="discountShare"></strong></div><div class="track"><div class="fill discount" id="discountBar"></div></div>
 </div>
 <p class="note" id="explanation"></p>
+<section class="chart" id="profitChart" aria-labelledby="chartTitle">
+<h3 id="chartTitle">Как срок отсрочки меняет прибыль</h3>
+<p class="chart-caption" id="chartBasis"></p>
+<canvas id="chartCanvas" role="img" aria-label="Прибыль после финансирования, в рублях, при договорной отсрочке от 1 до 180 дней" aria-describedby="chartReadout"></canvas>
+<p class="chart-caption" id="chartReadout"></p>
+</section>
 </div>
 <div class="actions"><button class="primary" id="copy" type="button">Скопировать результат</button><button id="save" type="button">Сохранить расчёт</button><button id="print" type="button">Печать / PDF</button><span id="copyStatus" class="hint" role="status"></span></div>
 <textarea id="manualCopy" aria-label="Текст результата для копирования" rows="7" readonly hidden></textarea>
@@ -168,8 +186,8 @@ textarea { width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(-
 <dl>
 <div><dt>Стоимость денег</dt><dd>Сумма без НДС × годовая ставка × (отсрочка по договору + ожидаемая просрочка) / 365.</dd></div>
 <div><dt>Финансирование НДС</dt><dd>Сумма без НДС × ставка НДС × годовая ставка × срок финансирования НДС / 365. Срок вводится вручную и отсчитывается от уплаты НДС в бюджет до ожидаемой оплаты покупателя.</dd></div>
-<div><dt>Ожидаемые потери от неоплаты</dt><dd>Вероятность полной неоплаты × сумма сделки без НДС.</dd></div>
-<div><dt>Сравнение прибыли</dt><dd>При отсрочке из валовой прибыли вычитаются стоимость денег, финансирование НДС и ожидаемые потери. При оплате сразу из валовой прибыли вычитается скидка. Варианты сравниваются в рублях.</dd></div>
+<div><dt>Сравнение прибыли</dt><dd>При отсрочке из валовой прибыли вычитаются стоимость денег и финансирование НДС. При оплате сразу из валовой прибыли вычитается скидка. Варианты сравниваются в рублях.</dd></div>
+<div><dt>График прибыли</dt><dd>График меняет договорную отсрочку от 1 до 180 дней. Цена, просрочка и срок финансирования НДС зафиксированы на значениях текущего расчёта.</dd></div>
 <div><dt>Равноценная скидка и годовой эквивалент</dt><dd>Равноценная скидка — сумма потерь от отсрочки, делённая на цену без НДС. Годовой эквивалент — скидка / (1 − скидка) × 365 / фактический срок. При нулевом сроке годовой эквивалент не рассчитывается.</dd></div>
 <div><dt>Минимальная цена и наценка</dt><dd>Цена с отсрочкой — себестоимость / (1 − целевая маржа − доля потерь от отсрочки). Минимальная цена округляется вверх до целого рубля. Наценка рассчитана к цене при оплате сразу.</dd></div>
 </dl>
@@ -183,7 +201,9 @@ const moneyFormat = new Intl.NumberFormat('ru-RU', {useGrouping: 'always', maxim
 const decimalFormat = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const percentFormat = new Intl.NumberFormat('ru-RU', {style:'percent', minimumFractionDigits: 1, maximumFractionDigits:1});
 const amountFields = ['amount', 'cost'];
-const percentFields = ['margin', 'target', 'rate', 'vat', 'risk', 'discount'];
+const percentFields = ['margin', 'target', 'rate', 'vat', 'discount'];
+const presetButtons = [...$('presets').querySelectorAll('button')];
+const fundingRate = (annual, days) => annual * days / 365;
 const parseNumber = value => value.replace(/\s/g, '').replace(',', '.');
 const rub = value => moneyFormat.format(value) + ' ₽';
 const pct = value => value === null ? '—' : percentFormat.format(value);
@@ -191,11 +211,11 @@ let pricing = false;
 let summary = '';
 
 function calculate(values) {
-  const {amount, margin, cost, target, days, late, rate, vat, vatDays, risk, discount} = values;
+  const {amount, margin, cost, target, days, late, rate, vat, vatDays, discount} = values;
   const term = days + late;
-  const capitalRate = rate * term / 365;
-  const vatCostRate = vat * rate * vatDays / 365;
-  const lossRate = capitalRate + vatCostRate + risk;
+  const capitalRate = fundingRate(rate, term);
+  const vatCostRate = vat * fundingRate(rate, vatDays);
+  const lossRate = capitalRate + vatCostRate;
   const base = pricing ? (target < 1 ? cost / (1 - target) : null) : amount;
   const targetMargin = pricing ? target : margin;
   const directCost = pricing ? cost : amount * (1 - margin);
@@ -209,17 +229,120 @@ function calculate(values) {
     annualDiscount: term ? discount / (1 - discount) * 365 / term : null,
     finance: deal === null ? null : deal * capitalRate,
     vatFinance: deal === null ? null : deal * vatCostRate,
-    defaultLoss: deal === null ? null : deal * risk,
     netDeferred: deal === null ? null : deal * (1 - lossRate) - directCost,
     gross: deal === null ? null : deal - directCost,
     discountCost: base === null ? null : base * discount,
     netDiscount: base === null ? null : base * (1 - discount) - directCost};
 }
 
+let chartData = null;
+const chartMoney = new Intl.NumberFormat('ru-RU', {notation: 'compact', maximumFractionDigits: 1});
+function drawChart() {
+  if (!chartData) return;
+  const canvas = $('chartCanvas');
+  const {width, height} = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const density = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * density);
+  canvas.height = Math.round(height * density);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(density, density);
+  ctx.font = '12px system-ui, sans-serif';
+  const {start, end, days, profitAt} = chartData;
+  const padding = (Math.abs(start - end) || Math.max(Math.abs(start) * .1, 1)) * .14;
+  const low = end - padding;
+  const high = start + padding;
+  const ticks = low < 0 && high > 0 ? [high, 0, low] : [high, (high + low) / 2, low];
+  const left = Math.max(...ticks.map(value => ctx.measureText(chartMoney.format(value)).width)) + 10;
+  const right = width - 12;
+  const top = 14;
+  const bottom = height - 39;
+  const x = day => left + (day - 1) / 179 * (right - left);
+  const y = value => top + (high - value) / (high - low) * (bottom - top);
+
+  const shade = ctx.createLinearGradient(0, top, 0, bottom);
+  shade.addColorStop(0, '#dbeaff');
+  shade.addColorStop(1, '#f8faff');
+  ctx.beginPath();
+  ctx.moveTo(left, bottom);
+  ctx.lineTo(left, y(start));
+  ctx.lineTo(right, y(end));
+  ctx.lineTo(right, bottom);
+  ctx.closePath();
+  ctx.fillStyle = shade;
+  ctx.fill();
+
+  ctx.textBaseline = 'middle';
+  for (const tick of ticks) {
+    const line = y(tick);
+    ctx.beginPath();
+    ctx.strokeStyle = tick === 0 ? '#8c9bb2' : '#e2e7ef';
+    ctx.setLineDash(tick === 0 ? [4, 4] : []);
+    ctx.moveTo(left, line);
+    ctx.lineTo(right, line);
+    ctx.stroke();
+    ctx.fillStyle = '#64646e';
+    ctx.textAlign = 'right';
+    ctx.fillText(chartMoney.format(tick), left - 7, line);
+  }
+  ctx.setLineDash([]);
+  ctx.fillText('₽', left - 7, top - 10);
+  const dayTicks = width < 340 ? [1, 60, 120, 180] : [1, 30, 60, 90, 120, 150, 180];
+  for (const day of dayTicks) {
+    ctx.textAlign = day === 180 ? 'right' : 'center';
+    ctx.fillText(String(day), x(day), bottom + 13);
+  }
+  ctx.textAlign = 'right';
+  ctx.fillText('Дни отсрочки', right, height - 7);
+  ctx.beginPath();
+  ctx.strokeStyle = '#0066cc';
+  ctx.lineWidth = 2.5;
+  ctx.moveTo(left, y(start));
+  ctx.lineTo(right, y(end));
+  ctx.stroke();
+
+  if (days >= 1 && days <= 180) {
+    const markerX = x(days);
+    const markerY = y(profitAt(days));
+    ctx.beginPath();
+    ctx.strokeStyle = '#a3bde2';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.moveTo(markerX, markerY);
+    ctx.lineTo(markerX, bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(markerX, markerY, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#0066cc';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function updateChart(values, result) {
+  $('profitChart').hidden = result.deal === null;
+  chartData = null;
+  if (result.deal === null) return;
+  const profitAt = day => result.gross - result.vatFinance - result.deal * fundingRate(values.rate, day + values.late);
+  const start = profitAt(1);
+  const end = profitAt(180);
+  chartData = {start, end, days: values.days, profitAt};
+  $('chartBasis').textContent = 'Цена без НДС ' + rub(result.deal) + '. Просрочка и срок финансирования НДС фиксированы.';
+  const selected = values.days >= 1 && values.days <= 180
+    ? 'Точка на графике · ' + values.days + ' дн. · ' + rub(profitAt(values.days))
+    : 'Выбранный срок ' + values.days + ' дн. находится за пределами шкалы.';
+  $('chartReadout').textContent = '1 день · ' + rub(start) + ' / 180 дней · ' + rub(end) + '. ' + selected;
+  drawChart();
+}
+
 function render() {
   const required = [
     ...(pricing ? [['cost', 1e12, true], ['target', 100]] : [['amount', 1e12, true], ['margin', 100], ['discount', 99.9]]),
-    ['days', 36500], ['late', 36500], ['rate', 10000], ['vat', 100], ['vatDays', 36500], ['risk', 100]
+    ['days', 36500], ['late', 36500], ['rate', 10000], ['vat', 100], ['vatDays', 36500]
   ];
   const values = {discount: 0};
   let invalid = false;
@@ -237,6 +360,10 @@ function render() {
     values[id] = wholeDays || isAmount ? value : value / 100;
   }
   $('results').hidden = invalid;
+  for (const button of presetButtons) {
+    const days = parseNumber($('days').value);
+    button.setAttribute('aria-pressed', String(days !== '' && Number(days) === Number(button.dataset.days)));
+  }
   $('error').hidden = !invalid;
   $('copy').disabled = invalid;
   $('save').disabled = invalid;
@@ -245,6 +372,7 @@ function render() {
   $('copyStatus').textContent = '';
   $('caption').textContent = pricing ? 'Минимальная цена без НДС' : 'Что выгоднее';
   if (invalid) {
+    chartData = null;
     $('headline').textContent = 'Проверьте исходные данные';
     $('subtitle').textContent = '';
     $('error').textContent = 'Заполните выделенные поля числами в допустимом диапазоне. Сумма и себестоимость должны быть больше нуля, срок — целым числом, скидка — до 99,9%.';
@@ -270,7 +398,6 @@ function render() {
       ['Стоимость денег за ' + r.term + ' дн.', rub(r.finance), 'sub'],
       ['НДС по сделке', rub(r.deal * r.vat), 'sub'],
       ['Финансирование НДС за ' + values.vatDays + ' дн.', rub(r.vatFinance), 'sub'],
-      ['Ожидаемые потери от неоплаты', rub(r.defaultLoss), 'sub'],
       ['Отсрочка · прибыль после потерь', rub(r.netDeferred), 'total'],
       ['Отсрочка · прибыль к исходной цене', pct(r.netDeferred / r.deal), 'sub']);
   }
@@ -292,8 +419,8 @@ function render() {
   }
   $('explanation').textContent = pricing && !feasible
     ? 'Целевая маржа и доля потерь в сумме достигают 100% цены либо превышают её. Измените условия оплаты или целевую маржу.'
-    : 'За ' + r.term + ' дн. отсрочки стоимость денег, финансирование НДС и риск неоплаты уменьшают прибыль на ' +
-      rub(r.finance + r.vatFinance + r.defaultLoss) + ' (' + pct(r.lossRate) + ' цены без НДС).';
+    : 'За ' + r.term + ' дн. отсрочки стоимость денег и финансирование НДС уменьшают прибыль на ' +
+      rub(r.finance + r.vatFinance) + ' (' + pct(r.lossRate) + ' цены без НДС).';
   if (!pricing && (r.netDeferred < 0 || r.netDiscount < 0)) {
     const negative = r.netDeferred < 0 && r.netDiscount < 0 ? 'Оба варианта убыточны.'
       : r.netDeferred < 0 ? 'Отсрочка убыточна.' : 'Продажа со скидкой убыточна.';
@@ -306,7 +433,8 @@ function render() {
     ? 'Себестоимость: ' + rub(values.cost) + ' · Целевая маржа: ' + pct(values.target)
     : 'Сумма без НДС: ' + rub(values.amount) + ' · Валовая маржа: ' + pct(values.margin) + ' · Скидка: ' + pct(values.discount);
   const paymentInputs = 'Отсрочка: ' + values.days + ' дн. · Просрочка: ' + values.late + ' дн. · Ставка: ' + pct(values.rate) +
-    ' годовых · НДС: ' + pct(values.vat) + ' · Срок финансирования НДС: ' + values.vatDays + ' дн. · Риск неоплаты: ' + pct(values.risk);
+    ' годовых · НДС: ' + pct(values.vat) + ' · Срок финансирования НДС: ' + values.vatDays + ' дн.';
+  updateChart(values, r);
   $('printInputs').textContent = dealInputs + '\n' + paymentInputs;
   summary = [
     'Калькулятор отсрочки платежа', $('caption').textContent + ': ' + $('headline').textContent,
@@ -332,8 +460,11 @@ for (const [button, mode] of [['compare',false],['priceMode',true]]) {
 }
 $('inputs').addEventListener('input', render);
 $('inputs').addEventListener('submit', event => event.preventDefault());
-for (const id of [...amountFields, ...percentFields]) {
-  const input = $(id);
+for (const input of $('inputs').querySelectorAll('input')) {
+  const {id} = input;
+  input.addEventListener('focus', () => input.select());
+  input.addEventListener('click', () => input.select());
+  if (!amountFields.includes(id) && !percentFields.includes(id)) continue;
   const formatter = amountFields.includes(id) ? moneyFormat : decimalFormat;
   const formatInput = () => {
     const raw = parseNumber(input.value);
@@ -342,13 +473,18 @@ for (const id of [...amountFields, ...percentFields]) {
     }
   };
   formatInput();
-  input.addEventListener('focus', () => input.select());
-  input.addEventListener('click', () => input.select());
   input.addEventListener('blur', () => {
     formatInput();
     render();
   });
 }
+for (const button of presetButtons) {
+  button.addEventListener('click', () => {
+    $('days').value = button.dataset.days;
+    render();
+  });
+}
+new ResizeObserver(drawChart).observe($('chartCanvas'));
 $('copy').addEventListener('click', async () => {
   const fallback = $('manualCopy');
   try {
