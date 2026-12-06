@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Рассчитайте, что выгоднее: отсрочка или скидка?</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1124;--panel:#161d34;--line:#303957;--muted:#adb8d6;--text:#f3f6ff;--accent:#8ce3f6;--good:#9bf0c1;--warn:#ffbcaa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#25284e,transparent 46%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:52px 28px}header{margin-bottom:24px}h1{font-size:clamp(30px,5vw,52px);line-height:1.08;letter-spacing:-.045em;margin:0 0 12px}h2{font-size:18px;margin:0 0 14px}p{margin:0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.stack{display:grid;gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}.fields,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+button,input{font:inherit}button{border:1px solid var(--line);border-radius:100px;background:#1b2540;color:var(--text);padding:9px 15px;cursor:pointer;font-weight:650}button:hover{border-color:var(--accent)}button[aria-pressed=true],.primary{background:var(--accent);color:#102038;border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}
+label{display:grid;align-content:start;gap:6px;font-size:13px;color:var(--muted)}input{width:100%;border-radius:10px;padding:9px 11px;background:#10172c;color:var(--text);border:1px solid var(--line);font-variant-numeric:tabular-nums}input[aria-invalid=true]{border-color:var(--warn)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.result{background:linear-gradient(145deg,#202a48,var(--panel) 57%)}.result h2{font-size:clamp(25px,4vw,37px);letter-spacing:-.035em;line-height:1.12;margin:4px 0 8px}.eyebrow{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}.metrics{margin:18px 0;grid-template-columns:repeat(3,1fr)}.metric{border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.metric strong{display:block;color:var(--accent);font-size:17px;overflow-wrap:anywhere}.metric span,.hint{color:var(--muted);font-size:12px}.hint{margin-top:10px}
+dl{margin:0}.row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0}.row dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.sub{color:var(--muted);font-size:13px}.total{font-weight:750}.bars{margin:15px 0}.barlabel{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:9px 0 4px}.track{height:9px;background:#394361;border-radius:8px;overflow:hidden}.fill{height:100%;background:var(--accent);transition:width .2s}.fill.discount{background:#b8a8fb}.note{border-left:2px solid var(--accent);padding-left:11px;margin:12px 0;font-size:13px}.warning{color:var(--warn)}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}details{margin-top:14px;color:var(--muted);font-size:13px}summary{cursor:pointer;color:var(--text)}textarea{width:100%;margin-top:10px;background:var(--bg);color:var(--text);padding:10px}
+[hidden]{display:none!important}@media(max-width:780px){main{padding:30px 16px}.layout{grid-template-columns:1fr}}@media(max-width:380px){.fields,.metrics{grid-template-columns:1fr}.card{padding:15px}}@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+:root{color-scheme:light;--bg:#eef2f3;--panel:#fff;--line:#dce4e5;--muted:#4e6269;--text:#192c33;--accent:#226657;--warn:#95371f}
+body{background:var(--bg)}main{max-width:1130px;padding-top:28px}.brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;border-bottom:1px solid #ccd9d9;padding-bottom:16px;margin-bottom:28px;color:#28424a}.brand strong{font-size:13px;letter-spacing:.12em}.brand span{font-size:13px}
+.layout{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.card{border-radius:16px;box-shadow:0 3px 12px #152e3508}.fields{gap:13px}button{background:white;color:var(--text);min-height:44px}button[aria-pressed=true],.primary{background:var(--accent);color:#fff}input{background:#f5f8f8;min-height:44px}.result{background:white}.hero{margin:-20px -20px 16px;padding:22px 20px;background:#1c303a;color:#fff;border-radius:15px 15px 0 0}.hero p{color:#c9dcda}.hero .eyebrow{color:#ace0ce}.metric{background:#f4f8f7}.track{background:#e3ebea}.fill{background:#327c6a}.fill.discount{background:#708d98}textarea{border:1px solid var(--line);border-radius:10px}.method{margin-top:20px}.method summary{font-weight:700}.method dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin-top:12px}.method dt{font-weight:700;color:var(--text)}.method dd{margin:3px 0 0}.print-only{display:none}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.brand{margin-bottom:20px}input{font-size:16px}.actions button{flex:1 1 145px}.result h2{overflow-wrap:anywhere}}
+@media(max-width:380px){.hero{margin:-15px -15px 14px;padding:17px 15px}.method dl{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#000}main{padding:0;max-width:none}.layout{display:block}.tabs,#inputs,.actions,#manualCopy,.method,.bars,header>p{display:none!important}.brand{margin-bottom:12px}h1{font-size:25px}.card{box-shadow:none}.hero{background:#fff;color:#000;border-bottom:1px solid #aaa}.hero p,.hero .eyebrow{color:#333}.print-only{display:block;white-space:pre-line;margin-bottom:14px}.row,.metrics{break-inside:avoid}}
+</style>
+<main>
+<header><div class="brand"><strong>ФИНАНСЫ ПОД РУКОЙ</strong><span>инструменты для бизнеса</span></div><h1>Рассчитайте, что выгоднее: отсрочка или скидка?</h1><p>Сравните прибыль при разных условиях оплаты или рассчитайте минимальную цену с отсрочкой.</p></header>
+<nav class="tabs" aria-label="Режим расчёта">
+<button id="compare" type="button" aria-pressed="true">Сравнить условия</button>
+<button id="priceMode" type="button" aria-pressed="false">Рассчитать цену</button>
+</nav>
+<div class="layout">
+<form id="inputs" class="stack" novalidate>
+<section class="card">
+<h2>Сделка</h2>
+<div class="fields" id="compareFields">
+<label>Сумма сделки без НДС, ₽<input id="amount" inputmode="decimal" value="1 000 000"></label>
+<label>Валовая маржа, %<input id="margin" inputmode="decimal" value="25"></label>
+</div>
+<div class="fields" id="priceFields" hidden>
+<label>Себестоимость без НДС, ₽<input id="cost" inputmode="decimal" value="750 000"></label>
+<label>Целевая маржа после потерь, %<input id="target" inputmode="decimal" value="25"></label>
+</div>
+</section>
+<section class="card">
+<h2>Оплата с отсрочкой</h2>
+<div class="fields">
+<label>Отсрочка по договору, дней<input id="days" inputmode="numeric" value="45"></label>
+<label>Ожидаемая просрочка, дней<input id="late" inputmode="numeric" value="0"></label>
+<label>Стоимость денег, % годовых<input id="rate" inputmode="decimal" value="21"></label>
+<label>Ставка НДС, %<input id="vat" inputmode="decimal" value="0"></label>
+<label>Срок финансирования НДС, дней<input id="vatDays" inputmode="numeric" value="0" aria-describedby="vatHint"></label>
+<label>Вероятность полной неоплаты, %<input id="risk" inputmode="decimal" value="0"></label>
+</div>
+<p class="hint" id="vatHint">Укажите, сколько дней пройдёт от уплаты НДС в бюджет до ожидаемого платежа покупателя. Если покупатель заплатит раньше или в тот же день, укажите 0.</p>
+</section>
+<section class="card" id="discountFields">
+<h2>Оплата сразу</h2>
+<div class="fields"><label>Скидка, %<input id="discount" inputmode="decimal" value="3"></label></div>
+<p class="hint">Покупатель получает скидку и оплачивает всю сумму сразу.</p>
+</section>
+</form>
+<section class="card result" aria-label="Результат расчёта">
+<div class="hero">
+<p class="eyebrow" id="caption">Что выгоднее</p>
+<h2 id="headline" aria-live="polite"></h2>
+<p id="subtitle"></p>
+</div>
+<p class="print-only" id="printInputs"></p>
+<p id="error" class="warning" role="status" hidden></p>
+<div id="results">
+<div class="metrics">
+<div class="metric"><strong id="equivalent"></strong><span>Равноценная скидка</span></div>
+<div class="metric"><strong id="markup"></strong><span>Наценка для сохранения маржи</span></div>
+<div class="metric"><strong id="third"></strong><span id="thirdLabel"></span></div>
+</div>
+<dl id="breakdown"></dl>
+<div class="bars" id="bars">
+<p class="hint">Доля исходной валовой прибыли, которая остаётся</p>
+<div class="barlabel"><span>Отсрочка</span><strong id="deferShare"></strong></div><div class="track"><div class="fill" id="deferBar"></div></div>
+<div class="barlabel"><span>Скидка</span><strong id="discountShare"></strong></div><div class="track"><div class="fill discount" id="discountBar"></div></div>
+</div>
+<p class="note" id="explanation"></p>
+</div>
+<div class="actions"><button class="primary" id="copy" type="button">Скопировать результат</button><button id="save" type="button">Сохранить расчёт</button><button id="print" type="button">Печать / PDF</button><span id="copyStatus" class="hint" role="status"></span></div>
+<textarea id="manualCopy" aria-label="Текст результата для копирования" rows="7" readonly hidden></textarea>
+</section>
+</div>
+<details class="card method">
+<summary>Как считается</summary>
+<dl>
+<div><dt>Стоимость денег</dt><dd>Сумма без НДС × годовая ставка × (отсрочка по договору + ожидаемая просрочка) / 365.</dd></div>
+<div><dt>Финансирование НДС</dt><dd>Сумма без НДС × ставка НДС × годовая ставка × срок финансирования НДС / 365. Срок вводится вручную и отсчитывается от уплаты НДС в бюджет до ожидаемой оплаты покупателя.</dd></div>
+<div><dt>Ожидаемые потери от неоплаты</dt><dd>Вероятность полной неоплаты × сумма сделки без НДС.</dd></div>
+<div><dt>Сравнение прибыли</dt><dd>При отсрочке из валовой прибыли вычитаются стоимость денег, финансирование НДС и ожидаемые потери. При оплате сразу из валовой прибыли вычитается скидка. Варианты сравниваются в рублях.</dd></div>
+<div><dt>Равноценная скидка и годовой эквивалент</dt><dd>Равноценная скидка — сумма потерь от отсрочки, делённая на цену без НДС. Годовой эквивалент — скидка / (1 − скидка) × 365 / фактический срок. При нулевом сроке годовой эквивалент не рассчитывается.</dd></div>
+<div><dt>Минимальная цена и наценка</dt><dd>Цена с отсрочкой — себестоимость / (1 − целевая маржа − доля потерь от отсрочки). Минимальная цена округляется вверх до копейки. Наценка рассчитана к цене при оплате сразу.</dd></div>
+</dl>
+<p class="hint">Пример ввода срока НДС. Если НДС перечислили 28 апреля, а оплату ждут 14 мая, укажите 16 дней.</p>
+</details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const moneyFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+const fixedMoney = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const percentFormat = new Intl.NumberFormat('ru-RU', {style:'percent', maximumFractionDigits:2});
+const rub = value => moneyFormat.format(value) + ' ₽';
+const pct = value => value === null ? '—' : percentFormat.format(value);
+const signedMoney = value => fixedMoney.format(value) + ' ₽';
+let pricing = false;
+let summary = '';
+
+function calculate(values) {
+  const {amount, margin, cost, target, days, late, rate, vat, vatDays, risk, discount} = values;
+  const term = days + late;
+  const capitalRate = rate * term / 365;
+  const vatCostRate = vat * rate * vatDays / 365;
+  const lossRate = capitalRate + vatCostRate + risk;
+  const base = pricing ? (target < 1 ? cost / (1 - target) : null) : amount;
+  const targetMargin = pricing ? target : margin;
+  const directCost = pricing ? cost : amount * (1 - margin);
+  const denominator = 1 - targetMargin - lossRate;
+  const minimum = base !== null && denominator > 1e-12 && directCost > 0
+    ? Math.ceil(directCost / denominator * 100 - 1e-8) / 100
+    : null;
+  const deal = pricing ? minimum : base;
+  return {base, term, lossRate, minimum, deal, vat, directCost,
+    markup: minimum === null ? null : lossRate / denominator,
+    annualDiscount: term ? discount / (1 - discount) * 365 / term : null,
+    finance: deal === null ? null : deal * capitalRate,
+    vatFinance: deal === null ? null : deal * vatCostRate,
+    defaultLoss: deal === null ? null : deal * risk,
+    netDeferred: deal === null ? null : deal * (1 - lossRate) - directCost,
+    gross: deal === null ? null : deal - directCost,
+    discountCost: base === null ? null : base * discount,
+    netDiscount: base === null ? null : base * (1 - discount) - directCost};
+}
+
+function render() {
+  const required = [
+    ...(pricing ? [['cost', 1e12, true], ['target', 100]] : [['amount', 1e12, true], ['margin', 100], ['discount', 99.99]]),
+    ['days', 36500], ['late', 36500], ['rate', 10000], ['vat', 100], ['vatDays', 36500], ['risk', 100]
+  ];
+  const values = {discount: 0};
+  let invalid = false;
+  for (const [id, max, positive] of required) {
+    const input = $(id);
+    const raw = input.value.replace(/\s/g, '').replace(',', '.');
+    const value = Number(raw);
+    const wholeDays = ['days','late','vatDays'].includes(id);
+    const valid = /^\d+(\.\d+)?$/.test(raw) && value <= max &&
+      (!positive || value > 0) && (!wholeDays || Number.isInteger(value));
+    input.setAttribute('aria-invalid', String(!valid));
+    invalid ||= !valid;
+    values[id] = wholeDays || ['amount','cost'].includes(id) ? value : value / 100;
+  }
+  $('results').hidden = invalid;
+  $('error').hidden = !invalid;
+  $('copy').disabled = invalid;
+  $('save').disabled = invalid;
+  $('print').disabled = invalid;
+  $('manualCopy').hidden = true;
+  $('copyStatus').textContent = '';
+  $('caption').textContent = pricing ? 'Минимальная цена без НДС' : 'Что выгоднее';
+  if (invalid) {
+    $('headline').textContent = 'Проверьте исходные данные';
+    $('subtitle').textContent = '';
+    $('error').textContent = 'Заполните выделенные поля числами в допустимом диапазоне. Сумма и себестоимость должны быть больше нуля, срок — целым числом, скидка — до 99,99%.';
+    return;
+  }
+  const r = calculate(values);
+  const difference = r.netDeferred - r.netDiscount;
+  const aligned = Math.abs(difference) < .005;
+  const feasible = r.minimum !== null;
+  $('headline').textContent = pricing
+    ? (feasible ? signedMoney(r.minimum) : 'Целевая маржа недостижима')
+    : (aligned ? 'Условия равноценны' : difference > 0 ? 'Выгоднее отсрочка' : 'Выгоднее скидка');
+  $('subtitle').textContent = pricing
+    ? (r.base === null ? 'При положительной себестоимости маржа 100% недостижима.' : 'Цена при оплате сразу: ' + rub(r.base))
+    : (aligned ? 'Прибыль одинакова с точностью до копейки.' : 'Разница в прибыли: ' + rub(Math.abs(difference)));
+  $('equivalent').textContent = r.lossRate <= 1 ? pct(r.lossRate) : 'Недостижима';
+  $('markup').textContent = pct(r.markup);
+  $('third').textContent = pricing ? r.term + ' дн.' : pct(r.annualDiscount);
+  $('thirdLabel').textContent = pricing ? 'Фактический срок' : 'Скидка в годовых';
+  const rows = [];
+  if (r.deal !== null) {
+    rows.push(['Валовая прибыль до потерь', rub(r.gross)],
+      ['Стоимость денег за ' + r.term + ' дн.', rub(r.finance), 'sub'],
+      ['НДС по сделке', rub(r.deal * r.vat), 'sub'],
+      ['Финансирование НДС за ' + values.vatDays + ' дн.', rub(r.vatFinance), 'sub'],
+      ['Ожидаемые потери от неоплаты', rub(r.defaultLoss), 'sub'],
+      ['Отсрочка · прибыль после потерь', rub(r.netDeferred), 'total'],
+      ['Отсрочка · прибыль к исходной цене', pct(r.netDeferred / r.deal), 'sub']);
+  }
+  if (!pricing) {
+    rows.push(['Сумма скидки', rub(r.discountCost), 'sub'],
+      ['Оплата сразу · прибыль после скидки', rub(r.netDiscount), 'total'],
+      ['Оплата сразу · прибыль к исходной цене', pct(r.netDiscount / r.base), 'sub'],
+      ['Цена с отсрочкой для сохранения маржи', feasible ? signedMoney(r.minimum) : '—']);
+  }
+  $('breakdown').innerHTML = rows.map(([label, value, style = '']) =>
+    '<div class="row ' + style + '"><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('');
+  $('bars').hidden = pricing || r.gross <= 0;
+  if (!$('bars').hidden) {
+    for (const [prefix, amount] of [['defer',r.netDeferred], ['discount',r.netDiscount]]) {
+      const share = amount / r.gross;
+      $(prefix + 'Share').textContent = pct(share);
+      $(prefix + 'Bar').style.width = Math.max(0, Math.min(100, share * 100)) + '%';
+    }
+  }
+  $('explanation').textContent = pricing && !feasible
+    ? 'Целевая маржа и доля потерь в сумме достигают 100% цены либо превышают её. Измените условия оплаты или целевую маржу.'
+    : 'За ' + r.term + ' дн. отсрочки стоимость денег, финансирование НДС и риск неоплаты уменьшают прибыль на ' +
+      rub(r.finance + r.vatFinance + r.defaultLoss) + ' (' + pct(r.lossRate) + ' цены без НДС).';
+  if (!pricing && (r.netDeferred < 0 || r.netDiscount < 0)) {
+    const negative = r.netDeferred < 0 && r.netDiscount < 0 ? 'Оба варианта убыточны.'
+      : r.netDeferred < 0 ? 'Отсрочка убыточна.' : 'Продажа со скидкой убыточна.';
+    $('explanation').textContent += ' ' + negative;
+  }
+  if (!pricing && !feasible) {
+    $('explanation').textContent += ' Цену для сохранения исходной маржи при этих условиях рассчитать невозможно.';
+  }
+  const dealInputs = pricing
+    ? 'Себестоимость: ' + rub(values.cost) + ' · Целевая маржа: ' + pct(values.target)
+    : 'Сумма без НДС: ' + rub(values.amount) + ' · Валовая маржа: ' + pct(values.margin) + ' · Скидка: ' + pct(values.discount);
+  const paymentInputs = 'Отсрочка: ' + values.days + ' дн. · Просрочка: ' + values.late + ' дн. · Ставка: ' + pct(values.rate) +
+    ' годовых · НДС: ' + pct(values.vat) + ' · Срок финансирования НДС: ' + values.vatDays + ' дн. · Риск неоплаты: ' + pct(values.risk);
+  $('printInputs').textContent = dealInputs + '\n' + paymentInputs;
+  summary = [
+    'Калькулятор отсрочки платежа', $('caption').textContent + ': ' + $('headline').textContent,
+    $('subtitle').textContent, dealInputs,
+    paymentInputs,
+    'Равноценная скидка: ' + $('equivalent').textContent,
+    'Наценка для сохранения маржи: ' + $('markup').textContent,
+    $('thirdLabel').textContent + ': ' + $('third').textContent,
+    ...rows.map(([label,value]) => label + ': ' + value), $('explanation').textContent
+  ].filter(Boolean).join('\n');
+}
+
+for (const [button, mode] of [['compare',false],['priceMode',true]]) {
+  $(button).addEventListener('click', () => {
+    pricing = mode;
+    $('compare').setAttribute('aria-pressed', String(!pricing));
+    $('priceMode').setAttribute('aria-pressed', String(pricing));
+    $('compareFields').hidden = pricing;
+    $('discountFields').hidden = pricing;
+    $('priceFields').hidden = !pricing;
+    render();
+  });
+}
+$('inputs').addEventListener('input', render);
+$('inputs').addEventListener('submit', event => event.preventDefault());
+$('copy').addEventListener('click', async () => {
+  const fallback = $('manualCopy');
+  try {
+    await navigator.clipboard.writeText(summary);
+    $('copyStatus').textContent = 'Результат скопирован';
+  } catch {
+    fallback.hidden = false;
+    fallback.value = summary;
+    fallback.focus();
+    fallback.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    fallback.hidden = copied;
+    $('copyStatus').textContent = copied ? 'Результат скопирован' : 'Текст выделен. Нажмите Ctrl+C или ⌘C.';
+  }
+});
+$('save').addEventListener('click', () => {
+  const snapshot = document.documentElement.cloneNode(true);
+  for (const input of $('inputs').querySelectorAll('input')) {
+    snapshot.querySelector('#' + input.id).setAttribute('value', input.value);
+  }
+  snapshot.setAttribute('data-mode', pricing ? 'price' : 'compare');
+  snapshot.querySelector('#manualCopy').textContent = '';
+  const file = new Blob(['<!doctype html>\n' + snapshot.outerHTML], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(file);
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = 'Расчёт отсрочки.html';
+  document.body.append(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  $('copyStatus').textContent = 'Начато скачивание HTML с текущим расчётом';
+});
+$('print').addEventListener('click', () => window.print());
+render();
+if (document.documentElement.dataset.mode === 'price') $('priceMode').click();
+</script>
+</html>
